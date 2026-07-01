@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Speech to Text Converter</title>
+<style>
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: 'Segoe UI', Arial, sans-serif;
+    }
+
+    body {
+        background: linear-gradient(135deg, #6a11cb, #2575fc);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+
+    .card {
+        background: #ffffff;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        padding: 40px;
+        width: 100%;
+        max-width: 480px;
+        text-align: center;
+    }
+
+    h1 {
+        font-size: 24px;
+        margin-bottom: 8px;
+        color: #2d2d2d;
+    }
+
+    p.subtitle {
+        color: #777;
+        margin-bottom: 25px;
+        font-size: 14px;
+    }
+
+    #recordBtn {
+        background: #4CAF50;
+        color: white;
+        border: none;
+        padding: 14px 30px;
+        border-radius: 50px;
+        font-size: 16px;
+        cursor: pointer;
+        transition: background 0.2s, transform 0.1s;
+    }
+
+    #recordBtn:hover {
+        background: #43a047;
+    }
+
+    #recordBtn:active {
+        transform: scale(0.97);
+    }
+
+    #recordBtn:disabled {
+        background: #aaa;
+        cursor: not-allowed;
+    }
+
+    #status {
+        margin-top: 15px;
+        font-size: 14px;
+        color: #888;
+        min-height: 20px;
+    }
+
+    #resultBox {
+        margin-top: 20px;
+        background: #f5f5f7;
+        border-radius: 10px;
+        padding: 20px;
+        min-height: 100px;
+        text-align: left;
+        font-size: 16px;
+        color: #333;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+    }
+
+    .recording #status {
+        color: #e53935;
+        font-weight: bold;
+    }
+</style>
+</head>
+<body>
+
+<div class="card" id="card">
+    <h1>🎤 Speech to Text Converter</h1>
+    <p class="subtitle">Click the button and speak for 5 seconds</p>
+
+    <button id="recordBtn">Start Recording</button>
+
+    <div id="status"></div>
+    <div id="resultBox">Your transcription will appear here...</div>
+</div>
+
+<script>
+    const recordBtn = document.getElementById("recordBtn");
+    const status = document.getElementById("status");
+    const resultBox = document.getElementById("resultBox");
+    const card = document.getElementById("card");
+
+    recordBtn.addEventListener("click", async () => {
+        recordBtn.disabled = true;
+        card.classList.add("recording");
+        status.textContent = "Recording... speak now!";
+        resultBox.textContent = "";
+
+        try {
+            const response = await fetch("/record", { method: "POST" });
+            const data = await response.json();
+
+            card.classList.remove("recording");
+            status.textContent = "Done! Click the button to record again.";
+            resultBox.textContent = data.text;
+        } catch (error) {
+            status.textContent = "Something went wrong. Please try again.";
+        }
+
+        recordBtn.disabled = false;
+    });
+</script>
+
+</body>
+</html>
